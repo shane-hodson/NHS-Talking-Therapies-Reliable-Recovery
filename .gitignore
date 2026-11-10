@@ -1,0 +1,15 @@
+# Original and processed data
+/data/raw/
+/data/processed/
+
+# RStudio temporary files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# macOS files
+.DS_Store
+
+# Quarto temporary files
+.quarto/
