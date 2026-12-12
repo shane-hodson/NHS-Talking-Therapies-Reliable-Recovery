@@ -130,7 +130,7 @@ cat("Change in rho:",
 cat("\nWAITING-TIME VOLUME SENSITIVITY: PASS\n")
 
 
-# BEGIN E2 LEAVE-ONE-OUT INFLUENCE
+# BEGIN LEAVE-ONE-OUT INFLUENCE ASSESSMENT
 # Analysis Plan v1.1, Section 11.3.
 # Each provider is removed once from the complete-case
 # association sample. The volume cutoff is not recalculated.
@@ -230,7 +230,7 @@ cat(
 )
 
 # Verify the independently calculated results against
-# the fixed-release QA expectations.
+# the expected results for this data release.
 
 stopifnot(
   length(loo_rho) == 137,
@@ -245,4 +245,4 @@ stopifnot(
 )
 
 cat("\nE2 LEAVE-ONE-OUT INFLUENCE: PASS\n")
-# END E2 LEAVE-ONE-OUT INFLUENCE
+# END LEAVE-ONE-OUT INFLUENCE ASSESSMENT

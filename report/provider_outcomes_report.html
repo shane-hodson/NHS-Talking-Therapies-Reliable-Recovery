@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Shane Hodson">
-<meta name="dcterms.date" content="2026-11-17">
+<meta name="dcterms.date" content="2026-12-12">
 
 <title>Variation in Reliable Recovery Across NHS Talking Therapies Providers in England, 2025–26</title>
 <style>
@@ -2253,7 +2253,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Report date</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 17, 2026</p>
+      <p class="date">December 12, 2026</p>
     </div>
   </div>
   
@@ -2269,7 +2269,7 @@ vertical-align: -.125em;
 <h1 class="unnumbered">Abstract</h1>
 <p><strong>Background:</strong> National service averages can conceal variation in reported outcomes across NHS Talking Therapies providers. This study describes the provider-level distribution of reliable recovery in England during 2025–26, with prespecified supplementary analyses.</p>
 <p><strong>Methods:</strong> A cross-sectional analysis used publicly released NHS England annual provider records. The primary outcome was the published reliable recovery percentage for each provider. Equal-provider summaries included the median, interquartile range, 10th and 90th percentiles, and observed range. Secondary analyses described reliable improvement and examined the provider-level association between six-week first-treatment access among treatment completers and reliable recovery using Spearman’s rank correlation. A prespecified sensitivity analysis excluded providers at or below the nearest-rank 10th percentile of finished-course volume.</p>
-<p><strong>Results:</strong> Among 138 providers with available reliable recovery rates, the median was 48% (interquartile range 44%–50%; range 11%–87%). Excluding 14 lower-volume providers left the median and interquartile range unchanged. Median reliable improvement was 68% across 138 providers. Six-week first-treatment access among treatment completers and reliable recovery were positively associated across 137 providers (Spearman’s ρ = 0.400); the volume-restricted estimate was 0.370 (124 providers). The provider with the lowest published rate also had approximately 48% paired-score completeness, compared with a provider median above 99%; this limits interpretation of the minimum.</p>
+<p><strong>Results:</strong> Among 138 providers with available reliable recovery rates, the median was 48% (interquartile range 44%–50%; range 11%–87%). Excluding 14 lower-volume providers left the median and interquartile range unchanged. Median reliable improvement was 68% across 138 providers. Six-week first-treatment access among treatment completers and reliable recovery were positively associated across 137 providers (Spearman’s ρ = 0.400); the volume-restricted estimate was 0.370 (124 providers). The provider with the lowest published rate also had approximately 48% paired-score completeness, compared with an approximate provider median of 99%; this limits interpretation of the minimum.</p>
 <p><strong>Conclusions:</strong> Reported reliable recovery varied across providers, while the central distribution was stable under the specified volume restriction. The association with six-week access is exploratory, ecological and non-causal. Published aggregate outcomes cannot establish relative clinical effectiveness.</p>
 </section>
 <section id="introduction" class="level1" data-number="1">
@@ -2437,7 +2437,7 @@ Table 2: Published reliable recovery percentages across providers, 2025–26
 </div>
 </div>
 <p>The median reliable recovery percentage was <strong>48%</strong>, with an IQR from <strong>44% to 50%</strong> (6 percentage points). The 10th and 90th percentiles were 40.7% and 51.3%, respectively. The full observed range was 11%–87%.</p>
-<p>The provider reporting the minimum published rate (11%; organisation code <code>8JJ53</code>) had approximate paired-score completeness (IDQ32) of 48.3%, compared with a provider median of 99.45%. Incomplete paired-score recording may contribute to the low published recovery rate, but its contribution cannot be quantified from these data.</p>
+<p>The provider reporting the minimum published rate (11%; organisation code <code>8JJ53</code>) had approximate paired-score completeness (IDQ32) of 48%, compared with an approximate provider median of 99%. Incomplete paired-score recording may contribute to the low published recovery rate, but its contribution cannot be quantified from these data.</p>
 <p>The published England aggregate was 47.3%, compared with an equally weighted provider median of 48%. Their difference is descriptive: the national aggregate and provider median summarise different units of weighting.</p>
 <div id="fig-primary-ecdf" class="quarto-float quarto-figure quarto-figure-center" alt="Cumulative distribution of reliable recovery among 138 providers, with a median of 48% and an England aggregate reference at 47.3%.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2699,7 +2699,7 @@ Figure 4: Association between the published percentage of finished-course refer
 </figcaption>
 </figure>
 </div>
-<p>A positive monotonic association is visible, but six-week access values are concentrated near the upper end of the 0–100% range, with relatively few providers at lower access percentages. Recovery varies considerably even among providers with high access percentages. These observations informed the decision not to add an optional linear regression model. <strong>Neither the correlation nor its sensitivity estimate supports a causal claim about waiting times and recovery.</strong></p>
+<p>A positive monotonic association is visible, but six-week access values are concentrated near the upper end of the 0–100% range, with relatively few providers at lower access percentages. Recovery varies considerably even among providers with high access percentages. These observations informed the decision not to fit the conditional linear regression model specified in Analysis Plan Section 10.3. <strong>Neither the correlation nor its sensitivity estimate supports a causal claim about waiting times and recovery.</strong></p>
 </section>
 <section id="availability-of-contextual-data-quality-indicators" class="level2" data-number="3.6">
 <h2 data-number="3.6" data-anchor-id="availability-of-contextual-data-quality-indicators"><span class="header-section-number">3.6</span> Availability of contextual data-quality indicators</h2>
@@ -2753,8 +2753,8 @@ Table 6: Availability of published data-quality numerator and denominator count
 </figure>
 </div>
 </div>
-<p>Numeric valid-count/denominator pairs were available for 138 providers on IDQ31, 138 on IDQ32, and 111 on IDQ33. Greater suppression of IDQ33 limits how comprehensively that indicator can be described. Suppressed component categories do not imply zero values. No precise provider quality percentages were reconstructed from these rounded counts.</p>
-<p>Using published valid counts divided by their respective denominators, the approximate median completeness was 100% for IDQ31 and 99.45% for IDQ32. Provider <code>8JJ53</code>, which reported 11% reliable recovery, had approximate completeness of 58.6% on IDQ31 and 48.3% on IDQ32. These ratios use disclosure-rounded counts; the indicators have measure-specific denominators and must not be treated as exact recovery denominators.</p>
+<p>Numeric valid-count/denominator pairs were available for 138 providers on IDQ31, 138 on IDQ32, and 111 on IDQ33. Greater suppression of IDQ33 limits how comprehensively that indicator can be described. Suppressed component categories do not imply zero values. Approximate completeness ratios calculated from these rounded counts are reported below.</p>
+<p>Using published valid counts divided by their respective denominators, the approximate median completeness was 100% for IDQ31 and 99% for IDQ32. Provider <code>8JJ53</code>, which reported 11% reliable recovery, had approximate completeness of 59% on IDQ31 and 48% on IDQ32. These ratios use disclosure-rounded counts; the indicators have measure-specific denominators and must not be treated as exact recovery denominators.</p>
 <p>The targeted sensitivity analysis required by Analysis Plan Section 11.4 excluded <code>8JJ53</code> only for comparison. Among the remaining 137 providers, the median was 48%, the IQR was 44%–50%, and the minimum increased from 11% to 23%. The 10th and 90th percentiles changed to 41% and 51.4%. The provider remains in the primary analysis; no general completeness-based exclusion criterion was introduced.</p>
 </section>
 </section>

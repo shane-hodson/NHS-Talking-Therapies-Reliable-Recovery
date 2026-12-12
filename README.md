@@ -124,9 +124,9 @@ The observed minimum and maximum were unchanged.
 
 ### Data-quality assessment and targeted sensitivity
 
-Approximate median completeness calculated from published, disclosure-rounded valid counts and measure-specific denominators was 100% for IDQ31 and 99.45% for IDQ32, among 138 providers with numeric ratios for each indicator.
+Approximate median completeness calculated from published, disclosure-rounded valid counts and measure-specific denominators was 100% for IDQ31 and 99% for IDQ32, among 138 providers with numeric ratios for each indicator.
 
-Provider `8JJ53` had the lowest published reliable recovery rate (11%) and approximate completeness of 58.62% for IDQ31 and 48.28% for IDQ32. These figures warrant caution when interpreting the observed minimum, but the data do not establish how much missing paired-score recording contributed to that rate.
+Provider `8JJ53` had the lowest published reliable recovery rate (11%) and approximate completeness of 59% for IDQ31 and 48% for IDQ32. These figures warrant caution when interpreting the observed minimum, but the data do not establish how much missing paired-score recording contributed to that rate.
 
 In the targeted sensitivity analysis excluding only `8JJ53`, 137 providers remained. Median recovery stayed at 48% and the IQR at 44–50%; the observed minimum increased to 23%. The interpolated 10th and 90th percentiles were 41.0% and 51.4%. The provider remains included in the primary analysis.
 

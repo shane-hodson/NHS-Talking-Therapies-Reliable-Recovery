@@ -126,7 +126,7 @@ print(pair_audit, row.names = FALSE)
 cat("\nQUALITY MEASURE PAIR INSPECTION COMPLETE\n")
 
 
-# BEGIN E1 DATA-QUALITY ASSESSMENT
+# BEGIN DATA-QUALITY COMPLETENESS AND SENSITIVITY
 # Analysis Plan v1.1, Sections 7.4 and 11.4.
 # Ratios use disclosure-rounded published counts and are approximate.
 
@@ -267,4 +267,4 @@ stopifnot(
 )
 
 cat("\nE1 DATA-QUALITY ASSESSMENT: PASS\n")
-# END E1 DATA-QUALITY ASSESSMENT
+# END DATA-QUALITY COMPLETENESS AND SENSITIVITY
