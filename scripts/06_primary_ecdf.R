@@ -4,7 +4,7 @@
 # Approved Analysis Plan v1.1
 
 if (!requireNamespace("ggplot2", quietly = TRUE)) {
-  install.packages("ggplot2")
+  stop("Required package ggplot2 is not installed.", call. = FALSE)
 }
 
 # Load the validated provider-level dataset
@@ -110,8 +110,8 @@ ecdf_plot <- ggplot2::ggplot(
     )
   )
 
-# Display in the RStudio Plots pane
-print(ecdf_plot)
+# Display plot in interactive sessions
+if (interactive()) print(ecdf_plot)
 
 # Save a high-resolution research figure
 figure_path <- "figures/01_reliable_recovery_ecdf.png"

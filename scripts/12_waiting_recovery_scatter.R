@@ -122,9 +122,10 @@ association_plot <- ggplot2::ggplot(
     ylim = c(0, 100)
   ) +
   ggplot2::labs(
-    title = "Six-week treatment access and reliable recovery",
+    title = "Six-week access among treatment completers and recovery",
     subtitle = "NHS Talking Therapies, England, 2025–26",
-    x = "First treatment within six weeks (%)",
+    x = "Finished-course referrals starting treatment
+within six weeks (%)",
     y = "Published reliable recovery rate",
     caption = paste0(
       "n = ", nrow(association_data),
@@ -151,7 +152,7 @@ association_plot <- ggplot2::ggplot(
   )
 
 # Display in RStudio
-print(association_plot)
+if (interactive()) print(association_plot)
 
 # Export high-resolution figure
 figure_path <- "figures/04_waiting_recovery_association.png"
@@ -159,8 +160,8 @@ figure_path <- "figures/04_waiting_recovery_association.png"
 ggplot2::ggsave(
   filename = figure_path,
   plot = association_plot,
-  width = 9,
-  height = 6,
+  width = 8,
+  height = 5.5,
   units = "in",
   dpi = 300,
   bg = "white"

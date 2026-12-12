@@ -188,7 +188,7 @@ comparison_plot <- ggplot2::ggplot(
   )
 
 # Display figure in RStudio
-print(comparison_plot)
+if (interactive()) print(comparison_plot)
 
 # Export high-resolution PNG
 figure_path <- "figures/03_outcome_distribution_comparison.png"
@@ -196,8 +196,8 @@ figure_path <- "figures/03_outcome_distribution_comparison.png"
 ggplot2::ggsave(
   filename = figure_path,
   plot = comparison_plot,
-  width = 9,
-  height = 6,
+  width = 8,
+  height = 5.5,
   units = "in",
   dpi = 300,
   bg = "white"

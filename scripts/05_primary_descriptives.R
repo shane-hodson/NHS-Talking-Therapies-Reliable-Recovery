@@ -114,7 +114,7 @@ cat("Providers excluded due to unavailable rate:",
 
 cat("\nPRIMARY DESCRIPTIVE ANALYSIS COMPLETE\n")
 
-# Step 26: Inspect extreme published recovery rates
+# Inspect extreme published recovery rates
 
 cat("\n=== EXTREME PROVIDER INSPECTION ===\n")
 

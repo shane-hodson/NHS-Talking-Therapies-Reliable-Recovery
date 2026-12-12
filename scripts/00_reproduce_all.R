@@ -73,9 +73,9 @@ local({
 
   required_packages <- c(
     "readr",
-    "readxl",
     "ggplot2",
     "knitr",
+    "rmarkdown",
     "digest"
   )
 
@@ -105,6 +105,45 @@ local({
       call. = FALSE
     )
   }
+
+
+  # EARLY SHA-256 SOURCE VERIFICATION
+  # Analysis Plan v1.1: fixed NHS source release.
+  # Verify source integrity before running any analysis.
+
+  expected_sha256 <- c(
+    "65caaf9125aa8a13f6554ee18a07e57d78578991da33842547d4a6afd44d9c1e",
+    "4f243931dffe7ab29c46299aa673b2e5d3d4448b286897a8cc78987e7da80d7e",
+    "e47ec59cef7f26d1a815d9fe908376f23e98c2fbef2777f6729f0c7eb5854a75"
+  )
+
+  actual_sha256 <- vapply(
+    raw_files,
+    function(path) {
+      digest::digest(
+        object = path,
+        algo = "sha256",
+        file = TRUE
+      )
+    },
+    character(1)
+  )
+
+  valid_hashes <- unname(actual_sha256) == expected_sha256
+
+  if (!all(valid_hashes)) {
+    stop(
+      "NHS source checksum mismatch: ",
+      paste(
+        raw_files[!valid_hashes],
+        collapse = ", "
+      ),
+      call. = FALSE
+    )
+  }
+
+  cat("Original NHS SHA-256 checksums: VERIFIED\n")
+  # END EARLY SHA-256 SOURCE VERIFICATION
 
   cat("Original NHS files: PRESENT\n")
   cat("Required R packages: AVAILABLE\n")

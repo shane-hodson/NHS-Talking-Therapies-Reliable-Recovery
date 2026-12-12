@@ -126,7 +126,7 @@ cat("Six-week waiting available:",
 
 cat("\nDATA-QUALITY INTEGRATION: PASS\n")
 
-# Step 5: Final combined-dataset integrity checks
+# Final combined-dataset integrity checks
 
 cat("\n=== FINAL DATASET INTEGRITY VALIDATION ===\n")
 
@@ -218,7 +218,7 @@ cat("Waiting-time association sample:",
 
 cat("\nFINAL DATASET INTEGRITY VALIDATION: PASS\n")
 
-# Step 6: Save and verify the prepared dataset
+# Save and verify the prepared dataset
 
 cat("\n=== PROCESSED DATA EXPORT ===\n")
 

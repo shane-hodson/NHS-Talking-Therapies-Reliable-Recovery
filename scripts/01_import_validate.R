@@ -1,11 +1,11 @@
 
-# Flagship 2 — NHS Talking Therapies
-# Step 1: Import and inspect source data
+# NHS Talking Therapies: source import and validation
+# Import and inspect NHS source data
 # Analysis Plan v1.1
 
 # Check required package
 if (!requireNamespace("readr", quietly = TRUE)) {
-  install.packages("readr")
+  stop("Required package readr is not installed.", call. = FALSE)
 }
 
 # Source file paths
@@ -47,7 +47,7 @@ print(names(dq_raw))
 
 cat("\n=== IMPORT COMPLETE ===\n")
 
-# Step 2: Validate provider-level reporting structure
+# Validate provider-level reporting structure
 
 cat("\n=== PROVIDER STRUCTURE VALIDATION ===\n")
 
@@ -101,7 +101,7 @@ stopifnot(
 
 cat("\nPROVIDER STRUCTURE VALIDATION: PASS\n")
 
-# Step 3: Validate analytical sample availability
+# Validate analytical sample availability
 
 cat("\n=== ANALYTICAL SAMPLE VALIDATION ===\n")
 
@@ -197,7 +197,7 @@ stopifnot(
 
 cat("\nANALYTICAL SAMPLE VALIDATION: PASS\n")
 
-# Step 4: Validate the data-quality dataset
+# Validate the data-quality dataset
 
 cat("\n=== DATA-QUALITY STRUCTURE VALIDATION ===\n")
 

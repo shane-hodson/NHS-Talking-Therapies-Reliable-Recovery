@@ -39,7 +39,7 @@ data/raw/
 └── psych-ther-ann-2025-26-meta.xlsx
 ```
 
-The project verifies these files using SHA-256 checksums before rendering the report.
+The master reproduction script verifies the SHA-256 checksums of all three source files before executing the analytical scripts.
 
 | File | SHA-256 |
 |---|---|
@@ -122,9 +122,18 @@ The median reliable recovery rate remained 48%, with an IQR of 44–50%.
 
 The observed minimum and maximum were unchanged.
 
+### Data-quality assessment and targeted sensitivity
+
+Approximate median completeness calculated from published, disclosure-rounded valid counts and measure-specific denominators was 100% for IDQ31 and 99.45% for IDQ32, among 138 providers with numeric ratios for each indicator.
+
+Provider `8JJ53` had the lowest published reliable recovery rate (11%) and approximate completeness of 58.62% for IDQ31 and 48.28% for IDQ32. These figures warrant caution when interpreting the observed minimum, but the data do not establish how much missing paired-score recording contributed to that rate.
+
+In the targeted sensitivity analysis excluding only `8JJ53`, 137 providers remained. Median recovery stayed at 48% and the IQR at 44–50%; the observed minimum increased to 23%. The interpolated 10th and 90th percentiles were 41.0% and 51.4%. The provider remains included in the primary analysis.
+
+
 ### Exploratory waiting-time association
 
-Across 137 providers with both relevant percentages:
+Across 137 providers with both reliable recovery and six-week first-treatment access percentages among referrals completing treatment:
 
 **Spearman's ρ = +0.400**
 
@@ -133,6 +142,8 @@ After applying the fixed volume threshold, 124 providers remained:
 **Spearman's ρ = +0.370**
 
 These associations are ecological and descriptive. They do not establish that faster access causes improved recovery.
+
+A prespecified leave-one-out influence analysis recalculated the full-sample Spearman correlation after omitting each provider in turn. The 137 resulting correlations ranged from +0.387 to +0.420; every coefficient remained positive. This does not rule out ecological confounding or establish causality.
 
 ## Figures
 
@@ -143,15 +154,17 @@ Four figures were generated from the validated provider-level data.
 | 01 | Empirical cumulative distribution of reliable recovery |
 | 02 | Reliable recovery by finished-course volume |
 | 03 | Reliable recovery and reliable improvement distributions |
-| 04 | Six-week first-treatment access and reliable recovery |
+| 04 | Six-week first-treatment access among treatment completers and reliable recovery |
 
 The figures are stored in [`figures/`](figures/).
+
+The full research report is available as [HTML](report/provider_outcomes_report.html). To read it locally, download the HTML file and open it in a web browser. GitHub may display the HTML source rather than rendering it as a webpage.
 
 ## Reproducibility
 
 The project was developed using R/RStudio and Quarto.
 
-The validated local environment included R 4.6.0 and Quarto 1.10.18. Package and session information are recorded in `session-info.txt`.
+The validated R, Quarto and package versions are recorded in `session-info.txt`. This environment record is refreshed following the final successful reproduction.
 
 ### Project structure
 
@@ -160,12 +173,14 @@ nhs-talking-therapies-provider-outcomes/
 ├── ANALYSIS_PLAN.md
 ├── README.md
 ├── .gitignore
+├── .gitattributes
 ├── session-info.txt
 ├── nhs-talking-therapies-provider-outcomes.Rproj
 ├── data/
 │   ├── raw/
 │   └── processed/
 ├── scripts/
+│   ├── 00_reproduce_all.R
 │   ├── 01_import_validate.R
 │   ├── 02_prepare_provider_data.R
 │   ├── 03_integrate_quality_data.R
@@ -186,10 +201,13 @@ nhs-talking-therapies-provider-outcomes/
 │   └── 04_waiting_recovery_association.png
 └── report/
     ├── provider_outcomes_report.qmd
+    ├── fonts.scss
     └── provider_outcomes_report.html
 ```
 
 ### Reproduction procedure
+
+**Software:** R, Quarto and the R packages `readr`, `ggplot2`, `knitr`, `rmarkdown` and `digest` are required. Install these before starting reproduction. Use a UTF-8 locale to handle the published source text and report consistently.
 
 1. Download the three original NHS England source files and place them in `data/raw/`, preserving their filenames.
 2. Open the RStudio project and install the required R packages. Quarto must also be installed.
@@ -222,6 +240,8 @@ Furthermore, provider outcomes may be influenced by case mix, referral patterns,
 
 The study is limited to one reporting year and cannot establish longitudinal trends.
 
+Reliable recovery additionally depends on clinical caseness and reliable-change thresholds; it is not a comprehensive measure of treatment benefit or functional improvement. Published caseness-related counts are not always administratively interchangeable. The report explains these measurement and denominator limitations in detail.
+
 **Provider-level differences should not be interpreted as risk-adjusted comparisons of clinical effectiveness.**
 
 ## Research outputs
@@ -236,4 +256,6 @@ Data source: NHS England (2026), *NHS Talking Therapies, for anxiety and depress
 
 [Official publication and resources](https://digital.nhs.uk/data-and-information/publications/statistical/nhs-talking-therapies-for-anxiety-and-depression-annual-reports/2025-26)
 
-The NHS England publication is available for reuse under the Open Government Licence v3.0, subject to its terms.
+Contains information from NHS England, licenced under the current version of the Open Government Licence. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+This is an independent secondary analysis and is not endorsed by NHS England.

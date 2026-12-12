@@ -13,3 +13,9 @@
 
 # Quarto temporary files
 .quarto/
+
+# Generated R plotting files
+/Rplots.pdf
+
+# Quarto intermediate support directories
+/report/*_files/

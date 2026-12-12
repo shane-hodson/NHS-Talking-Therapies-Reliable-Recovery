@@ -94,7 +94,7 @@ cat("Providers retained for sensitivity analysis:",
 
 cat("\nVOLUME SENSITIVITY CUTOFF VALIDATION: PASS\n")
 
-# Step 30: Compare full and volume-restricted distributions
+# Compare full and volume-restricted distributions
 
 cat("\n=== VOLUME SENSITIVITY RESULTS ===\n")
 

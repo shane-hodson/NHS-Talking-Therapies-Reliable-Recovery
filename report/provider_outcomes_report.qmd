@@ -2,10 +2,16 @@
 ---
 title: "Variation in Reliable Recovery Across NHS Talking Therapies Providers in England, 2025–26"
 subtitle: "A cross-sectional analysis of provider-level outcomes"
+author: "Shane Hodson"
+date: "2026-11-17"
+language:
+  title-block-published: "Report date"
 format:
   html:
-    theme: cosmo
+    theme: [cosmo, fonts.scss]
     toc: true
+    code-copy: false
+    anchor-sections: false
     toc-depth: 2
     toc-location: left
     number-sections: true
@@ -273,6 +279,131 @@ rho_restricted <- stats::cor(
   method = "spearman"
 )
 
+
+# BEGIN REPORT QA CALCULATIONS
+# Analysis Plan v1.1, Sections 7.4, 11.3 and 11.4.
+# These checks supplement but do not alter primary eligibility.
+
+# E1: approximate data-quality completeness from rounded counts.
+
+qa_numeric_count <- function(x) {
+  x <- as.character(x)
+
+  valid <- !is.na(x) &
+    grepl("^[0-9]+(\\.[0-9]+)?$", x)
+
+  result <- rep(NA_real_, length(x))
+  result[valid] <- as.numeric(x[valid])
+
+  result
+}
+
+qa_completeness <- function(id) {
+  numerator <- qa_numeric_count(
+    provider[[paste0("Valid_Suppressed.", id)]]
+  )
+
+  denominator <- qa_numeric_count(
+    provider[[paste0("Denominator_Suppressed.", id)]]
+  )
+
+  result <- rep(NA_real_, nrow(provider))
+
+  usable <- is.finite(numerator) &
+    is.finite(denominator) &
+    denominator > 0 &
+    numerator >= 0 &
+    numerator <= denominator
+
+  result[usable] <- 100 * numerator[usable] /
+    denominator[usable]
+
+  result
+}
+
+qa_idq31 <- qa_completeness("IDQ31")
+qa_idq32 <- qa_completeness("IDQ32")
+
+qa_idq31_median <- median(qa_idq31, na.rm = TRUE)
+qa_idq32_median <- median(qa_idq32, na.rm = TRUE)
+
+qa_target_index <- which(provider$OrgCode == "8JJ53")
+
+stopifnot(length(qa_target_index) == 1L)
+
+qa_target_idq31 <- qa_idq31[qa_target_index]
+qa_target_idq32 <- qa_idq32[qa_target_index]
+
+# The provider remains included in the primary analysis.
+# Its removal here is exclusively a targeted sensitivity check.
+
+qa_targeted_primary <- primary[
+  primary$OrgCode != "8JJ53",
+  ,
+  drop = FALSE
+]
+
+qa_targeted_recovery <- summarise_rates(
+  qa_targeted_primary$Percentage_ReliableRecovery_numeric
+)
+
+stopifnot(
+  sum(is.finite(qa_idq31)) == 138,
+  sum(is.finite(qa_idq32)) == 138,
+  round(qa_idq31_median, 2) == 100,
+  round(qa_idq32_median, 2) == 99.45,
+  round(qa_target_idq31, 2) == 58.62,
+  round(qa_target_idq32, 2) == 48.28,
+  as.numeric(qa_targeted_recovery["n"]) == 137,
+  as.numeric(qa_targeted_recovery["median"]) == 48,
+  as.numeric(qa_targeted_recovery["minimum"]) == 23
+)
+
+# E2: leave-one-out influence assessment.
+# Each complete-case provider is removed exactly once.
+
+qa_loo_rho <- vapply(
+  seq_len(nrow(waiting_pairs)),
+  function(i) {
+    remaining <- waiting_pairs[
+      -i,
+      ,
+      drop = FALSE
+    ]
+
+    stats::cor(
+      remaining$Percentage_SixWeeks_numeric,
+      remaining$Percentage_ReliableRecovery_numeric,
+      method = "spearman"
+    )
+  },
+  numeric(1)
+)
+
+qa_loo_range <- range(qa_loo_rho)
+
+qa_loo_min_code <- waiting_pairs$OrgCode[
+  which.min(qa_loo_rho)
+]
+
+qa_loo_max_code <- waiting_pairs$OrgCode[
+  which.max(qa_loo_rho)
+]
+
+stopifnot(
+  length(qa_loo_rho) == 137,
+  all(is.finite(qa_loo_rho)),
+  all(qa_loo_rho > 0),
+  identical(
+    as.numeric(round(qa_loo_range, 3)),
+    c(0.387, 0.420)
+  ),
+  qa_loo_min_code == "NGR01",
+  qa_loo_max_code == "NDC10"
+)
+
+# END REPORT QA CALCULATIONS
+
 # Verify the main numerical results.
 
 stopifnot(
@@ -289,15 +420,38 @@ stopifnot(
 
 # Formatting helpers.
 
+
 fmt_pct <- function(x) {
-  sprintf("%.1f%%", as.numeric(x))
+  x <- as.numeric(x)
+
+  stopifnot(all(is.finite(x)))
+
+  ifelse(
+    abs(x - round(x)) < 1e-8,
+    sprintf("%.0f%%", x),
+    sprintf("%.1f%%", x)
+  )
 }
 
 fmt_num <- function(x, digits = 1) {
-  sprintf(
-    paste0("%.", digits, "f"),
-    as.numeric(x)
+  x <- as.numeric(x)
+
+  stopifnot(
+    all(is.finite(x)),
+    length(digits) == 1L,
+    is.finite(digits),
+    digits >= 0
   )
+
+  if (digits == 1) {
+    return(ifelse(
+      abs(x - round(x)) < 1e-8,
+      sprintf("%.0f", x),
+      sprintf("%.1f", x)
+    ))
+  }
+
+  sprintf(paste0("%.", digits, "f"), x)
 }
 
 # Verify the four approved figures exist.
@@ -316,13 +470,13 @@ stopifnot(
 
 ```
 
-# Abstract
+# Abstract {.unnumbered}
 
 **Background:** National service averages can conceal variation in reported outcomes across NHS Talking Therapies providers. This study describes the provider-level distribution of reliable recovery in England during 2025–26, with prespecified supplementary analyses.
 
-**Methods:** A cross-sectional analysis used publicly released NHS England annual provider records. The primary outcome was the published reliable recovery percentage for each provider. Equal-provider summaries included the median, interquartile range, 10th and 90th percentiles, and observed range. Secondary analyses described reliable improvement and examined the provider-level association between six-week access to first treatment and reliable recovery using Spearman's rank correlation. A prespecified sensitivity analysis excluded providers at or below the nearest-rank 10th percentile of finished-course volume.
+**Methods:** A cross-sectional analysis used publicly released NHS England annual provider records. The primary outcome was the published reliable recovery percentage for each provider. Equal-provider summaries included the median, interquartile range, 10th and 90th percentiles, and observed range. Secondary analyses described reliable improvement and examined the provider-level association between six-week first-treatment access among treatment completers and reliable recovery using Spearman's rank correlation. A prespecified sensitivity analysis excluded providers at or below the nearest-rank 10th percentile of finished-course volume.
 
-**Results:** Among `r nrow(primary)` providers with available reliable recovery rates, the median was `r fmt_pct(full_recovery["median"])` (interquartile range `r fmt_pct(full_recovery["p25"])`–`r fmt_pct(full_recovery["p75"])`; range `r fmt_pct(full_recovery["minimum"])`–`r fmt_pct(full_recovery["maximum"])`). Excluding `r nrow(primary) - nrow(restricted_primary)` lower-volume providers left the median and interquartile range unchanged. Median reliable improvement was `r fmt_pct(paired_improvement["median"])` across `r nrow(paired_outcomes)` providers. Six-week access and reliable recovery were positively associated across `r nrow(waiting_pairs)` providers (Spearman's ρ = `r fmt_num(rho_full, 3)`); the volume-restricted estimate was `r fmt_num(rho_restricted, 3)` (`r nrow(restricted_waiting)` providers).
+**Results:** Among `r nrow(primary)` providers with available reliable recovery rates, the median was `r fmt_pct(full_recovery["median"])` (interquartile range `r fmt_pct(full_recovery["p25"])`–`r fmt_pct(full_recovery["p75"])`; range `r fmt_pct(full_recovery["minimum"])`–`r fmt_pct(full_recovery["maximum"])`). Excluding `r nrow(primary) - nrow(restricted_primary)` lower-volume providers left the median and interquartile range unchanged. Median reliable improvement was `r fmt_pct(paired_improvement["median"])` across `r nrow(paired_outcomes)` providers. Six-week first-treatment access among treatment completers and reliable recovery were positively associated across `r nrow(waiting_pairs)` providers (Spearman's ρ = `r fmt_num(rho_full, 3)`); the volume-restricted estimate was `r fmt_num(rho_restricted, 3)` (`r nrow(restricted_waiting)` providers). The provider with the lowest published rate also had approximately `r round(qa_target_idq32)`% paired-score completeness, compared with a provider median above 99%; this limits interpretation of the minimum.
 
 **Conclusions:** Reported reliable recovery varied across providers, while the central distribution was stable under the specified volume restriction. The association with six-week access is exploratory, ecological and non-causal. Published aggregate outcomes cannot establish relative clinical effectiveness.
 
@@ -362,11 +516,15 @@ This denominator should not be replaced with the separate published `Count_AtCas
 
 **Provider volume.** `Count_FinishedCourseTreatment` was used as the published, disclosure-rounded measure of completed-course volume for plotting and the prespecified sensitivity restriction. It is not an exact count suitable for binomial uncertainty modelling.
 
-**Contextual data quality.** The NHS annual data-quality file includes `IDQ31` (Assessment of Initial Caseness), `IDQ32` (Paired Score Completeness) and `IDQ33` (ADSM Completeness). Their published valid counts and denominators were retained to describe availability and potential recording limitations. No exact completeness percentages were reconstructed from disclosure-rounded counts, and these indicators were not fitted as covariates.
+**Contextual data quality.** The NHS data-quality file contains IDQ31 (Assessment of Initial Caseness), IDQ32 (Paired Score Completeness) and IDQ33 (ADSM Completeness). Published valid counts and measure-specific denominators were inspected. Completeness ratios calculated from disclosure-rounded counts are approximate and do not replace the published recovery outcome or denominator. The indicators were not used as automatic exclusion criteria.
+
+A targeted sensitivity analysis under Analysis Plan Section 11.4 was undertaken because the provider with the lowest published recovery rate also had unusually low paired-score completeness. Its exclusion was assessed separately from the primary analysis, without introducing a general completeness threshold.
 
 ## Samples and missing values
 
 The publication contained `r nrow(provider)` provider-total records. The primary sample consisted of `r nrow(primary)` providers with a numeric reliable recovery percentage; the other `r nrow(provider) - nrow(primary)` primary rates were suppressed. Reliable improvement was available for `r nrow(paired_outcomes)` providers, all of whom also had reliable recovery data. The waiting-time association included `r nrow(waiting_pairs)` providers with both relevant rates.
+
+The two providers excluded from the primary reliable recovery analysis were `K7Y6R` and `RRF`, both because the published recovery percentage was suppressed. Provider `8J724` had a numeric recovery percentage but a suppressed six-week waiting-time percentage; it remained eligible for the primary analysis but not for the waiting-time association.
 
 ```{r}
 #| label: tbl-analytic-samples
@@ -377,7 +535,7 @@ sample_table <- data.frame(
     "Published provider-total records",
     "Primary reliable recovery analysis",
     "Reliable recovery and improvement comparison",
-    "Six-week access and reliable recovery association",
+    "Six-week first-treatment access among treatment completers and reliable recovery",
     "Volume-restricted reliable recovery",
     "Volume-restricted waiting-time association"
   ),
@@ -399,6 +557,8 @@ knitr::kable(
 
 Missing or suppressed values were **not** replaced with zero. Secondary-measure availability was not used to exclude otherwise eligible providers from the primary analysis.
 
+The NHS publication also identifies presenting-complaint reporting concerns affecting six providers and a gender-reporting concern affecting one provider. These notices do not, by themselves, establish an error in the overall reliable recovery measures used here and did not trigger additional exclusions.
+
 ## Disclosure controls and analysis decisions
 
 The NHS metadata specifies that subnational counts below five are suppressed with an asterisk (`*`); all published subnational counts are rounded to the nearest five to protect disclosure. Published rates are derived from **unrounded** underlying counts, then rounded to whole percentages for subnational records and one decimal place for the national aggregate. `NULL` indicates an undefined or unavailable calculation, not zero. These conventions preclude reconstruction of exact rates or patient-level standard errors from the public provider counts.
@@ -407,7 +567,11 @@ All provider rates were analysed as published, with **equal weighting per provid
 
 For the prespecified volume sensitivity analysis, available finished-course volumes among the `r nrow(primary)` primary providers were sorted. The nearest-rank 10th percentile was defined as position `r cutoff_rank`, giving a cutoff of **`r volume_cutoff` completed courses**. All providers at or below the cutoff (including ties) were excluded **from sensitivity analyses only**. This fixed primary-sample cutoff was applied without recalculation to the secondary waiting-time association.
 
-Spearman's rank correlation was used to summarise the exploratory association between published waiting-time and recovery percentages; ties were assigned average ranks by R. No causal effect estimate or patient-level inference was attempted. Ordinary least-squares regression was optional under the analysis plan and was **not fitted** because the access variable was concentrated near 100%, coverage of the lower access range was sparse, and an additional linear summary was not judged informative.
+Of the primary providers, `r sum(volumes < volume_cutoff)` were below the cutoff and `r sum(volumes == volume_cutoff)` was tied at it; `r sum(!is.finite(volumes))` had unavailable finished-course volume. All providers at or below the cutoff were excluded only for sensitivity analyses.
+
+Spearman's rank correlation summarised the exploratory association between published waiting-time and recovery percentages; ties were assigned average ranks by R. The conditional linear regression described in Analysis Plan Section 10.3 was not fitted. Six-week access was concentrated near its 100% upper bound: `r sum(waiting_pairs$Percentage_SixWeeks_numeric >= 90)` of `r nrow(waiting_pairs)` providers reported at least 90% access, while only `r sum(waiting_pairs$Percentage_SixWeeks_numeric < 50)` reported below 50%. The bounded predictor and sparse lower range made a linear fit potentially sensitive to relatively few low-access observations. This decision followed the plan's conditional functional-form, bounds and influence criteria; no residual diagnostics or regression slope are claimed.
+
+The prespecified influence assessment (Analysis Plan Section 11.3) recalculated Spearman's correlation after removing each provider from the complete-case association sample in turn. Each recalculation retained all remaining eligible providers. The volume threshold was not recalculated.
 
 # Results
 
@@ -452,15 +616,17 @@ knitr::kable(
 
 The median reliable recovery percentage was **`r fmt_pct(full_recovery["median"])`**, with an IQR from **`r fmt_pct(full_recovery["p25"])` to `r fmt_pct(full_recovery["p75"])`** (`r fmt_num(full_recovery["iqr"])` percentage points). The 10th and 90th percentiles were `r fmt_pct(full_recovery["p10"])` and `r fmt_pct(full_recovery["p90"])`, respectively. The full observed range was `r fmt_pct(full_recovery["minimum"])`–`r fmt_pct(full_recovery["maximum"])`.
 
+The provider reporting the minimum published rate (`r fmt_pct(full_recovery['minimum'])`; organisation code `8JJ53`) had approximate paired-score completeness (IDQ32) of `r round(qa_target_idq32, 1)`%, compared with a provider median of `r sprintf("%.2f", qa_idq32_median)`%. Incomplete paired-score recording may contribute to the low published recovery rate, but its contribution cannot be quantified from these data.
+
 The published England aggregate was `r fmt_pct(national_recovery)`, compared with an equally weighted provider median of `r fmt_pct(full_recovery["median"])`. Their difference is descriptive: the national aggregate and provider median summarise different units of weighting.
 
-![Empirical cumulative distribution of published reliable recovery rates for 138 providers. The dashed vertical line identifies the England national aggregate.](../figures/01_reliable_recovery_ecdf.png){#fig-primary-ecdf width="100%"}
+![Empirical cumulative distribution of published reliable recovery rates for 138 providers. The dashed vertical line identifies the England national aggregate.](../figures/01_reliable_recovery_ecdf.png){#fig-primary-ecdf width="100%" fig-alt="Cumulative distribution of reliable recovery among 138 providers, with a median of 48% and an England aggregate reference at 47.3%."}
 
 The ECDF shows substantial concentration around the middle of the provider distribution alongside a small number of more extreme reported values. Its vertical axis represents a cumulative percentage **of providers**, not patients.
 
 ## Provider volume and reported reliable recovery
 
-![Published reliable recovery percentages by finished treatment courses. The horizontal axis uses a logarithmic scale; the dashed horizontal line marks the England national aggregate.](../figures/02_recovery_by_volume.png){#fig-volume-scatter width="100%"}
+![Published reliable recovery percentages by finished treatment courses. The horizontal axis uses a logarithmic scale; the dashed horizontal line marks the England national aggregate.](../figures/02_recovery_by_volume.png){#fig-volume-scatter width="100%" fig-alt="Scatterplot of reliable recovery against finished treatment courses on a logarithmic volume axis, showing wider variation among some lower-volume providers."}
 
 The spread of reported rates appears wider at smaller completed-course volumes. However, this is a descriptive visual pattern: provider volume is not itself evidence about clinical case mix, data quality or treatment effectiveness. At the extremes, providers reporting the lowest and highest published rates each recorded fewer than 300 finished courses. These counts are disclosure-rounded, and the underlying reliable recovery denominators are different from total completed-course volumes.
 
@@ -570,17 +736,17 @@ knitr::kable(
 
 Among `r nrow(paired_outcomes)` providers with both published outcomes, median reliable improvement was **`r fmt_pct(paired_improvement["median"])`** (IQR `r fmt_pct(paired_improvement["p25"])`–`r fmt_pct(paired_improvement["p75"])`). Reliable recovery had a median of `r fmt_pct(paired_recovery["median"])` (IQR `r fmt_pct(paired_recovery["p25"])`–`r fmt_pct(paired_recovery["p75"])`). The improvement distribution was centred higher. Because the NHS measures have different definitions and denominators, their difference cannot be interpreted as a patient-level improvement-without-recovery percentage.
 
-![Empirical cumulative distributions of published reliable recovery (blue) and reliable improvement (orange) for the same 138 providers. Each dashed line marks the respective England national aggregate.](../figures/03_outcome_distribution_comparison.png){#fig-outcome-comparison width="100%"}
+![Empirical cumulative distributions of published reliable recovery (blue) and reliable improvement (orange) for the same 138 providers. Each dashed line marks the respective England national aggregate.](../figures/03_outcome_distribution_comparison.png){#fig-outcome-comparison width="100%" fig-alt="Two cumulative provider distributions: reliable recovery centred at 48% and reliable improvement centred at 68%, with separate England aggregate reference lines."}
 
 Both curves represent provider distributions, rather than cumulative percentages of individual patients. The national benchmark for reliable improvement was `r fmt_pct(national_improvement)`.
 
-## Exploratory six-week access association
+## Exploratory six-week access among treatment completers
 
-For `r nrow(waiting_pairs)` providers with both measures, median six-week access was `r fmt_pct(median(waiting_pairs$Percentage_SixWeeks_numeric))` (observed range `r fmt_pct(min(waiting_pairs$Percentage_SixWeeks_numeric))`–`r fmt_pct(max(waiting_pairs$Percentage_SixWeeks_numeric))`). The median recovery rate within the paired sample was `r fmt_pct(median(waiting_pairs$Percentage_ReliableRecovery_numeric))`.
+For `r nrow(waiting_pairs)` providers with both measures, median six-week first-treatment access among treatment completers was `r fmt_pct(median(waiting_pairs$Percentage_SixWeeks_numeric))` (observed range `r fmt_pct(min(waiting_pairs$Percentage_SixWeeks_numeric))`–`r fmt_pct(max(waiting_pairs$Percentage_SixWeeks_numeric))`). The median recovery rate within the paired sample was `r fmt_pct(median(waiting_pairs$Percentage_ReliableRecovery_numeric))`.
 
 ```{r}
 #| label: tbl-association-sensitivity
-#| tbl-cap: "Spearman association between six-week first-treatment access and reliable recovery"
+#| tbl-cap: "Spearman association between six-week first-treatment access among treatment completers and reliable recovery"
 
 association_table <- data.frame(
   Sample = c(
@@ -606,7 +772,9 @@ knitr::kable(
 
 The provider-level rank correlation was **Spearman's ρ = `r fmt_num(rho_full, 3)`**. Applying the fixed `r volume_cutoff`-course threshold removed `r nrow(waiting_pairs) - nrow(restricted_waiting)` providers from this outcome-specific sample and yielded **ρ = `r fmt_num(rho_restricted, 3)`**, indicating a modest reduction in the positive association.
 
-![Association between the published percentage of finished-course referrals accessing first treatment within six weeks and reliable recovery. Each point represents a provider; the dashed line marks the England reliable recovery aggregate.](../figures/04_waiting_recovery_association.png){#fig-access-recovery width="100%"}
+The prespecified leave-one-out influence check (Analysis Plan Section 11.3) recalculated the Spearman correlation after removing each of the `r nrow(waiting_pairs)` providers in turn. The resulting coefficients ranged from `r fmt_num(qa_loo_range[1], 3)` (excluding `r qa_loo_min_code`) to `r fmt_num(qa_loo_range[2], 3)` (excluding `r qa_loo_max_code`). The positive direction was retained in every single-provider omission. This check does not establish causal robustness or address unmeasured confounding.
+
+![Association between the published percentage of finished-course referrals accessing first treatment within six weeks and reliable recovery. Each point represents a provider; the dashed line marks the England reliable recovery aggregate.](../figures/04_waiting_recovery_association.png){#fig-access-recovery width="100%" fig-alt="Scatterplot of six-week first-treatment access among treatment completers against reliable recovery for 137 providers. The Spearman correlation is positive."}
 
 A positive monotonic association is visible, but six-week access values are concentrated near the upper end of the 0–100% range, with relatively few providers at lower access percentages. Recovery varies considerably even among providers with high access percentages. These observations informed the decision not to add an optional linear regression model. **Neither the correlation nor its sensitivity estimate supports a causal claim about waiting times and recovery.**
 
@@ -685,6 +853,11 @@ knitr::kable(
 
 Numeric valid-count/denominator pairs were available for `r quality_table[["Both available"]][1]` providers on IDQ31, `r quality_table[["Both available"]][2]` on IDQ32, and `r quality_table[["Both available"]][3]` on IDQ33. Greater suppression of IDQ33 limits how comprehensively that indicator can be described. Suppressed component categories do not imply zero values. No precise provider quality percentages were reconstructed from these rounded counts.
 
+
+Using published valid counts divided by their respective denominators, the approximate median completeness was `r round(qa_idq31_median, 1)`% for IDQ31 and `r sprintf("%.2f", qa_idq32_median)`% for IDQ32. Provider `8JJ53`, which reported 11% reliable recovery, had approximate completeness of `r round(qa_target_idq31, 1)`% on IDQ31 and `r round(qa_target_idq32, 1)`% on IDQ32. These ratios use disclosure-rounded counts; the indicators have measure-specific denominators and must not be treated as exact recovery denominators.
+
+The targeted sensitivity analysis required by Analysis Plan Section 11.4 excluded `8JJ53` only for comparison. Among the remaining `r as.integer(qa_targeted_recovery['n'])` providers, the median was `r fmt_pct(qa_targeted_recovery['median'])`, the IQR was `r fmt_pct(qa_targeted_recovery['p25'])`–`r fmt_pct(qa_targeted_recovery['p75'])`, and the minimum increased from `r fmt_pct(full_recovery['minimum'])` to `r fmt_pct(qa_targeted_recovery['minimum'])`. The 10th and 90th percentiles changed to `r fmt_pct(qa_targeted_recovery['p10'])` and `r fmt_pct(qa_targeted_recovery['p90'])`. The provider remains in the primary analysis; no general completeness-based exclusion criterion was introduced.
+
 # Discussion
 
 ## Principal findings
@@ -695,7 +868,7 @@ The prespecified volume restriction left the median and IQR unchanged and had on
 
 Median reliable improvement was `r fmt_pct(paired_improvement["median"])`, compared with `r fmt_pct(paired_recovery["median"])` for reliable recovery among the same providers. Different case definitions and denominators mean these two percentages cannot be subtracted to estimate the number or proportion of patients experiencing one outcome but not the other.
 
-Six-week first-treatment access was positively associated with reliable recovery at provider level (ρ = `r fmt_num(rho_full, 3)`), with a similar coefficient after the volume restriction (ρ = `r fmt_num(rho_restricted, 3)`). This indicates descriptive stability under the selected restriction, but does not demonstrate that reducing waiting times would improve individual recovery outcomes.
+Six-week first-treatment access among treatment completers was positively associated with reliable recovery at provider level (ρ = `r fmt_num(rho_full, 3)`), with a similar coefficient after the volume restriction (ρ = `r fmt_num(rho_restricted, 3)`). This indicates descriptive stability under the selected restriction, but does not demonstrate that reducing waiting times would improve individual recovery outcomes.
 
 ## Interpretation and limitations
 
@@ -705,8 +878,10 @@ Several limitations govern interpretation:
 - **Unmeasured heterogeneity.** Case mix, severity, diagnostic profiles, referral pathways, treatment modality, service configuration and other organisational characteristics were not controlled. Differences in published rates are not risk-adjusted comparisons of clinical effectiveness.
 - **Completed-treatment population.** The reported outcome and six-week access measures concern referrals finishing treatment. They do not describe outcomes or access for every referral received during the year, including those who do not complete a course.
 - **Reporting limitations.** Subnational counts are rounded to the nearest five, small counts are suppressed, and provider percentages are published as whole percentages. Exact underlying counts and standard errors cannot be recovered from these fields. This restricts interpretation of small differences between providers.
-- **Data-quality information.** Relevant assessment and paired-score measures are available in the annual quality file, but the most suppressed indicator (IDQ33) is incomplete for many providers. These measures were retained for reporting context, not used to make unsupported provider adjustments.
-- **Outcome distribution and access ceiling.** Waiting-time percentages cluster near 100%, and extreme points may affect graphical impressions. Spearman's rank correlation, including its tied ranks, is the planned descriptive association summary; no linear regression was fitted.
+- **Clinical outcome measurement.** Reliable recovery depends on PHQ-9 and relevant anxiety-measure caseness thresholds together with reliable-change criteria. These operational definitions do not capture every aspect of clinical severity, functioning or treatment benefit. Incomplete paired-score recording can further complicate interpretation of published rates.
+- **Administrative reporting inconsistencies.** For 56 of 130 providers with all required counts available, the published quantity `Count_FinishedCourseTreatment - Count_NotAtCaseness` differed from `Count_AtCaseness`. At England level, the corresponding totals were 644,138 and 642,940. The analysis followed the NHS-defined recovery denominator and treated published percentages as authoritative rather than assuming these counts were interchangeable. The aggregate data do not establish the causes of the discrepancies.
+- **Data-quality completeness.** The minimum-recovery provider had unusually low paired-score completeness compared with the provider distribution. Missing paired scores may contribute to its published rate, but the size of any effect cannot be identified. The targeted exclusion changed the minimum but left the median and IQR unchanged. IDQ33 had more suppressed values and a different denominator, limiting direct comparison.
+- **Outcome distribution and access ceiling.** Six-week first-treatment access among treatment completers clusters near 100%, with relatively few providers at low access percentages. The prespecified leave-one-out analysis did not reverse the positive rank association, but neither this check nor the volume sensitivity eliminates ecological or measurement limitations. No linear regression was fitted.
 - **Single-year snapshot.** This study covers 2025–26 only. It cannot establish provider trends, temporal ordering, or whether observed variation persists across years.
 - **Sensitivity scope.** The 230-course cutoff was prespecified and reproducible, but findings from one threshold do not establish robustness to every possible exclusion rule or alternative model.
 
@@ -722,7 +897,7 @@ They do **not** justify concluding that particular providers deliver better or w
 
 Reported reliable recovery varied across NHS Talking Therapies providers in England in 2025–26. The central distribution—median `r fmt_pct(full_recovery["median"])`, IQR `r fmt_pct(full_recovery["p25"])`–`r fmt_pct(full_recovery["p75"])`—was unchanged after excluding the lowest-volume providers under the prespecified rule.
 
-The central published percentages were higher for reliable improvement than for reliable recovery, which have different denominators. Six-week access showed a positive, exploratory provider-level association with reliable recovery, which remained broadly similar under the same volume restriction.
+The central published percentages were higher for reliable improvement than for reliable recovery, which have different denominators. Six-week first-treatment access among treatment completers showed a positive, exploratory provider-level association with reliable recovery, which remained broadly similar under the same volume restriction.
 
 The findings are descriptive and should not be interpreted as comparisons of clinical effectiveness or causal evidence.
 
@@ -732,18 +907,28 @@ The project uses NHS England's published 2025–26 annual main data CSV, data-qu
 
 The project scripts construct a 140-provider dataset, retain original disclosure symbols, validate matching by `OrgCode` and save `data/processed/provider_dataset_2025-26.rds`.
 
-The reproducible workflow is:
+The complete workflow is reproduced from the project root using one command:
 
-1. Run `scripts/03_integrate_quality_data.R` from the **project root**. This sources the validated import and preparation scripts and reconstructs the processed dataset from the original NHS files.
-2. Run the analysis and figure scripts `scripts/04_audit_quality_fields.R` through `scripts/13_waiting_volume_sensitivity.R` in numeric order.
-3. Render `report/provider_outcomes_report.qmd` to HTML with Quarto. The report re-reads the validated dataset and original national records, calculates its tables and inline statistics afresh, and embeds the figures generated by the analysis scripts.
+```r
+source("scripts/00_reproduce_all.R")
+```
 
-The original and processed data directories are intentionally excluded from Git version control. The project software environment was recorded with R 4.6.0 and Quarto 1.10.18; package versions are documented in `session-info.txt`.
+First, download the three original NHS England source files listed in the repository README and place them in `data/raw/`, preserving their filenames. The source-file SHA-256 checksums are verified before any analysis executes.
 
-Reproduction requires access to the corresponding NHS England source files and the installed R packages.
+The master script then reconstructs the processed provider dataset, executes the analysis scripts in their validated order, regenerates all four figures and renders the complete Quarto HTML report.
+
+Required R packages are `readr`, `ggplot2`, `knitr`, `rmarkdown` and `digest`. Quarto must also be installed. A UTF-8 locale is required for reliable handling of the source files and report text.
+
+The script does not download data, install packages or perform Git operations. Generated analysis outputs are overwritten. Successful execution ends with `FULL REPRODUCTION: PASS`.
+
+The original and processed data directories are excluded from Git version control. The final R, package and Quarto versions are documented in `session-info.txt`.
 
 # References
 
 NHS England. (2026). *NHS Talking Therapies, for anxiety and depression: Annual reports, 2025–26*. Published 24 September 2026. [Official statistical release and downloadable resources](https://digital.nhs.uk/data-and-information/publications/statistical/nhs-talking-therapies-for-anxiety-and-depression-annual-reports/2025-26).
 
 NHS England. (2026). *NHS Talking Therapies 2025–26: Metadata* (Excel workbook distributed with the annual release; notably “Notes and definitions,” “Data measures (main),” and “Variables (main)”). [Publication resources](https://digital.nhs.uk/data-and-information/publications/statistical/nhs-talking-therapies-for-anxiety-and-depression-annual-reports/2025-26).
+
+**NHS England data attribution:** Contains information from NHS England, licenced under the current version of the Open Government Licence. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+This report is an independent secondary analysis and is not endorsed by NHS England.

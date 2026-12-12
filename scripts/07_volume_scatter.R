@@ -4,7 +4,7 @@
 # Approved Analysis Plan v1.1
 
 if (!requireNamespace("ggplot2", quietly = TRUE)) {
-  install.packages("ggplot2")
+  stop("Required package ggplot2 is not installed.", call. = FALSE)
 }
 
 # Load validated provider dataset
@@ -143,8 +143,8 @@ volume_plot <- ggplot2::ggplot(
     )
   )
 
-# Display figure in the RStudio Plots pane
-print(volume_plot)
+# Display figure in interactive sessions
+if (interactive()) print(volume_plot)
 
 # Export high-resolution research figure
 figure_path <- "figures/02_recovery_by_volume.png"
